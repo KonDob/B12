@@ -1,0 +1,40 @@
+name: Submit Application to B12
+
+on:
+  workflow_dispatch:  # Allows manual trigger
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+      
+      - name: Submit application
+        env:
+          APPLICATION_NAME: ${{ secrets.APPLICATION_NAME || 'Your name' }}
+          APPLICATION_EMAIL: ${{ secrets.APPLICATION_EMAIL || 'you@example.com' }}
+          APPLICATION_RESUME_LINK: ${{ secrets.APPLICATION_RESUME_LINK || 'https://pdf-or-html-or-linkedin.example.com' }}
+        run: |
+          python submit_application.py
+
+
